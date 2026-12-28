@@ -1,0 +1,13 @@
+node_modules/
+referencias/
+*.mp4
+*.webm
+*.mov
+*.wav
+herramientas/voz/venv/
+herramientas/voz/modelos/
+herramientas/voz/kokoro/venv/
+herramientas/voz/kokoro/uvenv/
+herramientas/voz/kokoro/python/
+herramientas/voz/kokoro/cache/
+herramientas/voz/kokoro/modelos/

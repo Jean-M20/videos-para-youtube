@@ -1,0 +1,6 @@
+¿Contra qué empuja un cohete si en el espacio no hay aire?
+Súbete a una patineta. Saltas hacia atrás y ella sale hacia adelante.
+El cohete hace lo mismo, pero lanza gas. Muchísimo gas, a toda velocidad.
+Él empuja el gas hacia atrás. El gas lo empuja hacia adelante.
+¿Y el aire? [0.45] Estorba. [0.55] Por eso funciona mejor en el espacio.
+O sea: el cohete empuja contra su propio gas.

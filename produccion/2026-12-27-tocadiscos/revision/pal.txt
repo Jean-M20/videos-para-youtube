@@ -1,0 +1,18 @@
+9 9 2.834 En este disco hay casi medio kilómetro de música.
+5 5 1.476 ¿Cómo la lee una aguja?
+17 17 5.572 El motor gira el plato siempre a la misma velocidad: unas treinta y tres vueltas por minuto.
+13 13 3.535 El brazo baja la aguja, con apenas un par de gramos de peso.
+2 2 0.666 Y suena.
+1 1 0.79 Acércate.
+16 16 4.315 Esto no es una línea: es un surco en espiral, casi tan fino como un cabello.
+4 4 1.585 Sus paredes tienen ondas.
+8 8 2.629 Son la forma del sonido, grabada en plástico.
+5 5 1.598 La punta es de diamante.
+12 12 3.796 Al recorrer las ondas, vibra cientos o miles de veces por segundo.
+7 7 2.016 Al otro lado hay un imán diminuto.
+11 11 3.36 Se mueve junto a dos bobinas de cobre y crea electricidad.
+5 5 2.002 Pero esa señal es debilísima.
+5 5 1.984 El amplificador la hace crecer.
+17 17 4.585 Y el parlante la convierte en movimiento: empuja el aire, y el aire llega a tu oído.
+13 13 3.933 De onda a vibración, de vibración a electricidad, y otra vez a sonido.
+5 5 1.633 Todo empieza en un surco.

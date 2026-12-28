@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>¿Contra qué empuja un cohete?</title>
+<style>html,body{margin:0;background:#0B1426;display:grid;place-items:center;height:100vh}canvas{height:100vh;width:auto}</style>
+<script src="fuente.js"></script><script src="audio/tiempos.js"></script></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Cada fotograma se calcula solo con el tiempo: draw(frame) no guarda estado.
+const bin = atob(window.FUENTE), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+const ff = new FontFace('SG', buf.buffer, { weight: '300 700' }); document.fonts.add(ff); ff.load();
+
+const W = 1080, H = 1920, FPS = 30, FRAMES = 894, DUR = FRAMES / FPS, TAU = Math.PI * 2;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const BG = '#0B1426', SUELO = '#1A2A4A', NAR = '#FF6B1A', NAR2 = '#FF9A4D', NAR3 = '#D94A0B', BLA = '#FFFFFF', GRIS = '#C3CDDE', GRIS2 = '#8494B0', AIRE = '#8FA9D0';
+const TOP = 372, IZQ = 80, DER = 920;                       // zona segura de textos: x 80-920, y 290-1530
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
+const pr = (t, a, d) => clamp((t - a) / d);
+const out = t => 1 - Math.pow(1 - clamp(t), 3), inn = t => Math.pow(clamp(t), 3);
+const io = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const h2 = (a, b) => { let n = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
+const mix = (p, q, t) => p.map((v, i) => Array.isArray(v) ? mix(v, q[i], t) : lerp(v, q[i], t));
+
+// ---------- tiempos: salen de la voz ----------
+const V = window.VOZ, S = V.map((e, i) => i ? e[0].ini - .25 : 0);
+const T = {
+  corte: V[0][0].fin - .75,          // «no hay aire»: se apaga el motor
+  salto: V[1][1].ini + .12,          // «Saltas»
+  morf: S[2] - .1, motor: S[2] + .75, mucho: V[2][1].ini,
+  lupa: S[3] - .15, flGas: V[3][0].ini + .5, flCohete: V[3][1].ini + .45,
+  cierra: S[4] - .2, estorba: V[4][1].ini, sale: V[4][2].ini + .1,
+  final: S[5], flFinal: V[5][0].ini + 1.5,
+};
+window.CUES = [S[1], T.morf, T.lupa, T.cierra, T.final]; window.T = T;
+
+let LAYOUT = [];
+function claim(id, kind, x, y, w, h) { LAYOUT.push({ id, kind, x, y, w, h }); }
+const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); };
+const disc = (x, y, r, col) => { if (r <= 0) return; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+const F = (s, w = 700) => `${w} ${s}px SG`;
+
+// ---------- estrellas: desplazamiento precalculado para que el final enlace con el inicio ----------
+const PW = 1200, PH = 2000, SX = [0], SY = [0];
+for (let f = 1; f <= FRAMES; f++) {
+  const t = f / FPS;
+  const vx = 380 * io(pr(t, T.motor, .8)) * (1 + .9 * io(pr(t, T.mucho, .8))) * (1 - io(pr(t, T.cierra + .2, .8)));
+  const vy = 260 * io(pr(t, T.cierra + .6, .7)) * (1 + 3 * io(pr(t, T.sale, .8))) * (1 - .75 * io(pr(t, T.final, 1))) * (1 - io(pr(t, DUR - 1.1, 1)));
+  SX.push(SX[f - 1] + vx / FPS); SY.push(SY[f - 1] + vy / FPS);
+}
+const kx = Math.max(1, Math.round(SX[FRAMES] / PW)) * PW / SX[FRAMES], ky = Math.max(1, Math.round(SY[FRAMES] / PH)) * PH / SY[FRAMES];
+const vel = (A, f) => (A[Math.min(FRAMES, f + 1)] - A[Math.max(0, f - 1)]) * FPS / 2;
+function estrellas(f, dy) {
+  const vx = vel(SX, f), vy = vel(SY, f);
+  for (let i = 0; i < 90; i++) {
+    const near = i % 3 === 0, z = near ? 1 : 1;            // misma velocidad: el periodo cierra exacto
+    const x = (((h2(i, 1) * PW - SX[f] * kx * z) % PW) + PW) % PW - 60, y = (((h2(i, 2) * PH + SY[f] * ky * z + dy * .5) % PH) + PH) % PH - 40;
+    const r = near ? 3.4 : 2; ctx.strokeStyle = near ? '#9FB2D6' : '#4E6290'; ctx.lineWidth = r * 1.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + vx * .045 + .01, y - vy * .045); ctx.stroke();
+  }
+}
+
+// ---------- cohete: apunta a +x, unos 650 de largo ----------
+const N = 60;
+const anchoCohete = x => x < 40 ? 112 : 112 * Math.pow(Math.max(0, 1 - Math.pow((x - 40) / 290, 2)), .75);
+const HULL = [], TABLA = [];
+for (let k = 0; k <= N; k++) { const u = Math.sin(k / N * Math.PI / 2), c = 1 - Math.cos(k / N * Math.PI / 2); HULL.push([330 - 580 * c, -anchoCohete(330 - 580 * c)]); TABLA.push(tab(215 - 430 * c, -15)); }
+for (let k = N; k >= 0; k--) { const c = 1 - Math.cos(k / N * Math.PI / 2); HULL.push([330 - 580 * c, anchoCohete(330 - 580 * c)]); TABLA.push(tab(215 - 430 * c, 15)); }
+function tab(x, y) { const e = Math.max(0, Math.abs(x) - 140) / 75; return [x, y - 46 * e * e]; }
+
+function cohete(p, m = 1) {                                 // m: 0 patineta, 1 cohete
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.scale(p.s, p.s);
+  const d = out((m - .55) / .45);
+  if (d > 0) {                                              // tobera y aletas
+    ctx.save(); ctx.translate(-250, 0); ctx.scale(d, d);
+    poly([[10, -48], [-22, -48], [-72, -82], [-72, 82], [-22, 48], [10, 48]], GRIS2); poly([[-60, -74], [-72, -82], [-72, 82], [-60, 74]], '#5D6E8E');
+    ctx.restore();
+    for (const s of [-1, 1]) poly([[-70, 95 * s], [-190, lerp(95, 212, d) * s], [-272, lerp(95, 212, d) * s], [-236, 95 * s]], s < 0 ? BLA : GRIS2);
+  }
+  const pts = mix(TABLA, HULL, m); poly(pts, BLA);
+  ctx.save(); ctx.beginPath(); pts.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.clip();
+  ctx.fillStyle = GRIS; ctx.fillRect(-400, lerp(4, 42, m), 800, 200);
+  if (d > 0) { ctx.globalAlpha = d; ctx.fillStyle = GRIS2; ctx.fillRect(-205, -130, 14, 260); ctx.fillRect(168, -130, 12, 260); ctx.globalAlpha = 1; }
+  ctx.restore();
+  if (d > 0) { disc(70, -6, 56 * d, GRIS2); disc(70, -6, 42 * d, BG); ctx.strokeStyle = AIRE; ctx.lineWidth = 7 * d; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(70, -6, 27 * d, -2.5, -1.4); ctx.stroke(); }
+  if (m < .5) { const q = 1 - m * 2; for (const x of [-120, 120]) { ctx.fillStyle = GRIS2; ctx.fillRect(x - 16, 10, 32, 22 * q); disc(x, 42, 30 * q, GRIS); disc(x, 42, 11 * q, BG); const a = p.g || 0; disc(x + Math.cos(a) * 20 * q, 42 + Math.sin(a) * 20 * q, 4 * q, BG); } }
+  ctx.restore();
+}
+const puntoTobera = p => [p.x - Math.cos(p.r) * 318 * p.s, p.y - Math.sin(p.r) * 318 * p.s];
+
+// ---------- gas: partículas en función de su edad ----------
+const RATE = 330, NG = Math.round(RATE * DUR);
+const encendido = t => (t < T.corte) || (t > T.motor);
+function gas(t, p, g) {
+  const [nx, ny] = puntoTobera(p), a = p.r + Math.PI, ca = Math.cos(a), sa = Math.sin(a), list = [];
+  for (let i = Math.floor((t - g.vida) * RATE); i <= t * RATE; i++) {
+    const te = i / RATE, w = te < 0 ? te + DUR : te; if (!encendido(w)) continue;
+    const id = ((i % NG) + NG) % NG, u = (t - te) / g.vida; if (u < 0 || u >= 1) continue;
+    const l = (h2(id, 3) + h2(id, 4) - 1), along = g.vel * g.vida * u * (.75 + .5 * h2(id, 5)), lat = l * (78 * p.s + g.abre * Math.pow(u, .85));
+    list.push([nx + ca * along - sa * lat, ny + sa * along + ca * lat, g.tam * (.45 + .9 * u) * (1 - u * u * u) * (.6 + .8 * h2(id, 6)), h2(id, 7)]);
+  }
+  for (const c of [0, 1, 2]) for (const q of list) if ((q[3] < .3 ? 0 : q[3] < .72 ? 1 : 2) === c) disc(q[0], q[1], q[2], [NAR3, NAR, NAR2][c]);
+}
+const G_ESP = { vel: 1500, vida: .7, abre: 640, tam: 36 }, G_AIRE = { vel: 760, vida: .62, abre: 130, tam: 34 };
+const mg = (a, b, k) => ({ vel: lerp(a.vel, b.vel, k), vida: lerp(a.vida, b.vida, k), abre: lerp(a.abre, b.abre, k), tam: lerp(a.tam, b.tam, k) });
+
+// ---------- persona ----------
+const POSE = { //      pieI       pieD       rodI        rodD        cadera     hombro      cabeza     codoI       manoI       codoD      manoD
+  pie:   [[-62, 0], [62, 0], [-52, -135], [66, -135], [0, -262], [6, -452], [16, -556], [-62, -360], [-74, -262], [72, -362], [88, -266]],
+  agacha:[[-62, 0], [62, 0], [-2, -122], [112, -118], [-34, -170], [52, -330], [98, -422], [-36, -300], [-128, -268], [-10, -262], [-96, -216]],
+  aire:  [[92, -6], [166, -44], [52, -128], [118, -168], [-8, -258], [-62, -438], [-62, -546], [-168, -478], [-232, -566], [38, -494], [112, -562]],
+  cae:   [[-78, 0], [70, 0], [-96, -124], [84, -124], [-14, -206], [-34, -388], [-24, -492], [-138, -396], [-222, -440], [66, -404], [150, -452]],
+};
+function persona(x, y, P, disuelve = 0) {
+  const L = (pts, w, c) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); };
+  if (disuelve > 0) {                                       // la persona se vuelve gas y sale a la izquierda
+    const seg = [[0, 2], [2, 4], [1, 3], [3, 4], [4, 5], [4, 5], [5, 6], [6, 6], [5, 7], [7, 8], [5, 9], [9, 10]];
+    for (let i = 0; i < 150; i++) { const s = seg[i % seg.length], k = h2(i, 21), q = mix(P[s[0]], P[s[1]], k), del = h2(i, 22) * .25, u = clamp((disuelve - del) / .75), e = inn(u) * .6 + u * .4;
+      disc(x + q[0] + (h2(i, 23) - .5) * 60 - e * (700 + 500 * h2(i, 24)), y + q[1] + (h2(i, 25) - .5) * 60 + e * (h2(i, 26) - .5) * 500, (26 + 22 * h2(i, 27)) * (1 - u * .7), [NAR3, NAR, NAR, NAR2][i % 4]); }
+    return;
+  }
+  ctx.save(); ctx.translate(x, y);
+  const pie = (p, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(p[0] - 32, p[1] - 34, 88, 36, 18); ctx.fill(); };
+  L([P[5], P[7], P[8]], 42, NAR3); L([P[4], P[2], [P[0][0], P[0][1] - 24]], 56, NAR3); pie(P[0], NAR3);
+  L([P[4], P[3], [P[1][0], P[1][1] - 24]], 56, NAR); pie(P[1], NAR);
+  L([P[4], P[5]], 104, NAR); L([P[5], P[6]], 40, NAR);
+  disc(P[6][0], P[6][1], 66, NAR); disc(P[6][0] + 32, P[6][1] - 6, 8, BG);
+  ctx.strokeStyle = BG; ctx.lineWidth = 7; ctx.beginPath(); ctx.arc(P[6][0] + 30, P[6][1] + 16, 18, .3, 1.7); ctx.stroke();
+  L([P[5], P[9], P[10]], 42, NAR2);
+  ctx.restore();
+}
+
+// ---------- flechas y textos ----------
+function flecha(x, y, ang, len, col, o = {}) {              // sale de (x, y)
+  if (len < 4) return; const w = o.w || 40, hd = Math.min(len, w * 1.7), hw = w * 1.45 * Math.min(1, len / (w * 1.7));
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+  const P = [[0, -w / 2], [len - hd, -w / 2], [len - hd, -hw], [len, 0], [len - hd, hw], [len - hd, w / 2], [0, w / 2]];
+  if (o.hueca) { ctx.strokeStyle = col; ctx.lineWidth = 8; ctx.lineJoin = 'round'; ctx.setLineDash([22, 16]); ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.stroke(); }
+  else poly(P, col); ctx.restore();
+}
+function texto(id, s, x, y, size, col, t, a, b, al = 'left', placa = 0) {          // placa: 1 solo fondo, 2 solo letras
+  const e = a <= 0 ? 1 : out(pr(t, a, .4)), q = b >= DUR ? 0 : inn(pr(t, b - .2, .2)); if (e <= 0 || q >= 1) return;
+  ctx.save(); ctx.globalAlpha = Math.min(1, e * 1.6) * (1 - q); ctx.font = F(size); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const w = ctx.measureText(s).width, x0 = al === 'right' ? x - w : al === 'center' ? x - w / 2 : x, y0 = y + (1 - e) * 26;
+  if (placa === 1) { ctx.fillStyle = BG; ctx.beginPath(); ctx.roundRect(x0 - 22, y0 - size * .9, w + 44, size * 1.12, 14); ctx.fill(); ctx.restore(); return; }
+  ctx.fillStyle = col; ctx.fillText(s, x0, y0); ctx.restore(); claim(id, 'text', x0, y - size * .74, w, size * .92);
+}
+function ajusta(s, max, ancho) { ctx.font = F(100); return Math.min(max, 100 * ancho / ctx.measureText(s).width); }
+function titulo(l1, l2, t, a, b, c2 = BLA) { const s = Math.min(ajusta(l1, 132, DER - IZQ), l2 ? ajusta(l2, 132, DER - IZQ) : 999); for (const c of [1, 2]) { texto('titulo 1', l1, IZQ, TOP + 20, s, BLA, t, a, b, 'left', c); if (l2) texto('titulo 2', l2, IZQ, TOP + 20 + s * 1.08, s, c2, t, a, b, 'left', c); } }
+function subtitulo(t) {
+  const fr = V.flat(), i = fr.findIndex((f, k) => t >= f.ini - .08 && t < Math.min(f.fin + .3, k + 1 < fr.length ? fr[k + 1].ini - .08 : DUR - .1)); if (i < 0) return;
+  ctx.font = F(50); const max = DER - IZQ - 40, pal = fr[i].texto.split(' '); let L = [''];
+  if (ctx.measureText(fr[i].texto).width <= max) L = [fr[i].texto];
+  else { let best = 1e9; for (let k = 1; k < pal.length; k++) { const a = pal.slice(0, k).join(' '), b = pal.slice(k).join(' '), m = Math.max(ctx.measureText(a).width, ctx.measureText(b).width); if (m < best) { best = m; L = [a, b]; } } }
+  const y0 = 1500 - (L.length - 1) * 62, ws = L.map(s => ctx.measureText(s).width);
+  L.forEach((s, k) => { const x = 500 - ws[k] / 2, y = y0 + k * 62; ctx.fillStyle = BG; ctx.fillRect(x - 22, y - 47, ws[k] + 44, 64); });
+  L.forEach((s, k) => { const x = 500 - ws[k] / 2, y = y0 + k * 62; ctx.fillStyle = BLA; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y); claim('subtitulo ' + k, 'text', x, y - 38, ws[k], 48); });
+}
+
+// ---------- poses del cohete ----------
+const VERT = { x: 500, y: 850, r: -Math.PI / 2, s: .85 }, HORI = { x: 668, y: 900, r: 0, s: .93 };
+const flota = t => Math.sin(TAU * 9 * t / DUR) * 7;         // vueltas enteras: el bucle cierra
+
+// ---------- escenas ----------
+function escena1(t, dy) {
+  const on = t < T.corte ? 1 : 0, p = { ...VERT, y: VERT.y + dy + flota(t), x: VERT.x + on * Math.sin(t * 91) * 2 };
+  gas(t, p, G_ESP); cohete(p);
+  const b = T.corte + .1;
+  if (t > b) {                                              // busca apoyo dos veces y no lo encuentra
+    const q = t - b, L = 235 * (q < .55 ? out(q / .3) * (1 - .45 * io((q - .35) / .2)) : lerp(.55, 1, out((q - .55) / .3))), [, ny] = puntoTobera(p), sw = Math.sin(q * 9) * .13 * clamp(q * 3);
+    flecha(p.x, ny + 14, Math.PI / 2 + sw, L, BLA, { hueca: true, w: 44 });
+    const k = out(pr(t, b + .2, .3)); ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = BLA; ctx.font = F(150); ctx.textAlign = 'center'; ctx.fillText('?', p.x + 190, ny + 190); ctx.fillText('?', p.x - 190, ny + 190); ctx.restore();
+  }
+}
+const TIERRA = 1210, CUBIERTA = TIERRA - 89;
+function patineta(t) {
+  const j = t - T.salto, d = j <= 0 ? 0 : 205 * (1 - Math.exp(-j * 1.9)) / (1 - Math.exp(-3)), x = 545 + d;
+  return { x, y: TIERRA - 72, r: j > 0 && j < .3 ? -Math.sin(j / .3 * Math.PI) * .07 : 0, s: 1, g: d / 30 };
+}
+function escena2(t, dy) {
+  const g = io(pr(t, T.morf, .7)) * 900;
+  ctx.fillStyle = SUELO; ctx.fillRect(0, TIERRA + dy + g, W, 1400); ctx.fillStyle = GRIS2; ctx.fillRect(0, TIERRA + dy + g, W, 8);
+  if (t < T.morf) { const p = patineta(t); cohete({ ...p, y: p.y + dy }, 0); }
+  const j = t - T.salto, vuelo = .62; let P, x = 545, y = CUBIERTA;
+  if (j < 0) { P = mix(POSE.pie, POSE.agacha, io(pr(j, -.5, .38))); const b = Math.sin(t * 5) * 5; if (j < -.5) P = P.map((q, i) => i > 3 ? [q[0], q[1] + b] : q); }
+  else if (j < vuelo) { const u = j / vuelo; x = lerp(545, 240, u); y = lerp(CUBIERTA, TIERRA, u) - 4 * 130 * u * (1 - u); P = u < .3 ? mix(POSE.agacha, POSE.aire, out(u / .3)) : u < .7 ? POSE.aire : mix(POSE.aire, POSE.cae, io((u - .7) / .3)); }
+  else { x = 240; y = TIERRA; P = mix(POSE.cae, POSE.pie, io(pr(j, vuelo + .2, .5))); }
+  persona(x, y + dy, P, pr(t, T.morf, .9));
+  texto('tu', '← TÚ', IZQ, 520, 100, NAR, t, T.salto + .25, T.morf + .1);
+  texto('patineta', 'PATINETA →', DER, 985, 88, BLA, t, V[1][1].ini + 1.35, T.morf + .1, 'right');
+}
+function poseH(t) {
+  const m = io(pr(t, T.morf, .85)), a = patineta(T.morf), k = io(pr(t, T.mucho - .1, .5));
+  return [{ x: lerp(a.x, HORI.x, m) + k * 26 + (t > T.motor ? Math.sin(t * 83) * (1.5 + 3 * k) : 0), y: lerp(a.y, HORI.y, m) + (t > T.motor ? Math.sin(t * 97) * (1 + 2 * k) : 0), r: 0, s: lerp(1, HORI.s, m) }, m];
+}
+function escena3(t) {
+  const [p, m] = poseH(t), k = io(pr(t, T.mucho - .1, .6));
+  gas(t, p, mg({ vel: 900, vida: .6, abre: 260, tam: 34 }, { vel: 1500, vida: .6, abre: 900, tam: 54 }, k)); cohete(p, m);
+  titulo('LANZA GAS', null, t, T.motor + .1, T.lupa + .15);
+}
+// motor por dentro
+const YC = 880, PERFIL = [[930, 200], [650, 200], [590, 178], [530, 96], [490, 84], [440, 100], [330, 190], [190, 262]];
+function motor(t) {
+  ctx.fillStyle = '#12203C'; ctx.fillRect(0, 0, W, H);
+  const v = 1 + 1.6 * io(pr(t, T.flCohete, .5));
+  for (let i = 0; i < 46; i++) { const y = h2(i, 41) * H, x = ((h2(i, 42) * 1300 - t * 420 * v) % 1300 + 1300) % 1300 - 110; ctx.strokeStyle = '#3A5080'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 26 * v, y); ctx.stroke(); }
+  const emp = out(pr(t, T.flCohete, .5)) * 46, sh = Math.sin(t * 90) * 2.5;
+  ctx.save(); ctx.translate(emp + sh - 10, Math.sin(t * 77) * 2);
+  const G = 46; ctx.fillStyle = BLA; ctx.beginPath(); ctx.roundRect(900, YC - 300, 500, 600, 40); ctx.fill(); ctx.fillStyle = GRIS; ctx.fillRect(940, YC + 90, 400, 210);
+  for (const s of [-1, 1]) { const o = PERFIL.map(([x, r]) => [x, YC + s * (r + G)]), n = PERFIL.map(([x, r]) => [x, YC + s * r]).reverse(); poly([...o, ...n], s < 0 ? BLA : GRIS); }
+  ctx.beginPath(); PERFIL.forEach(([x, r], i) => i ? ctx.lineTo(x, YC - r) : ctx.moveTo(x, YC - r)); ctx.lineTo(-300, YC - 520); ctx.lineTo(-300, YC + 520); [...PERFIL].reverse().forEach(([x, r]) => ctx.lineTo(x, YC + r)); ctx.closePath(); ctx.save(); ctx.clip();
+  ctx.fillStyle = '#5A1F08'; ctx.fillRect(200, YC - 300, 760, 600);
+  const radio = x => { if (x >= 930) return 200; for (let i = 0; i < PERFIL.length - 1; i++) { const [a, ra] = PERFIL[i], [b, rb] = PERFIL[i + 1]; if (x <= a && x >= b) return lerp(ra, rb, (a - x) / (a - b)); } return 262 + (190 - x) * .5; };
+  for (let c = 0; c < 3; c++) for (let i = 0; i < 420; i++) { if (i % 3 !== c) continue;
+    const u = ((t * 1.15 + h2(i, 51)) % 1), x = 925 - 330 * u - 1050 * Math.pow(u, 3.2), l = (h2(i, 52) * 2 - 1) * .93, ag = Math.sin(t * 14 + i) * 8 * (1 - u);
+    disc(x, YC + l * radio(x) + ag, 17 + 16 * h2(i, 53), [NAR3, NAR, NAR2][c]); }
+  ctx.restore(); ctx.restore();
+}
+function rotulosMotor(t) {
+  const f = T.cierra, a = out(pr(t, T.flGas, .4)), b = out(pr(t, T.flCohete, .4)), q = 1 - inn(pr(t, f - .2, .2)); if (q <= 0) return;
+  ctx.save(); ctx.globalAlpha = q; flecha(500, 460, Math.PI, 420 * a, NAR, { w: 62 }); flecha(500, 1290, 0, 420 * b, BLA, { w: 62 }); ctx.restore();
+  texto('gas', 'GAS', 540, 498, 108, NAR, t, T.flGas, f); texto('cohete', 'COHETE', 470, 1326, 96, BLA, t, T.flCohete, f, 'right');
+}
+// aire: puntos que estorban y quedan atrás
+function aire(t, p) {
+  const entra = io(pr(t, T.cierra + .35, .6)), sal = io(pr(t, T.sale, 1.1)); if (entra <= 0 || sal >= 1) return;
+  const avance = (t - T.cierra) * 330 + sal * 2100, [nx, ny] = puntoTobera(p);
+  for (let i = 0; i < 330; i++) {
+    const col = i % 15, fil = Math.floor(i / 15), bx = col * 76 + (fil % 2) * 38 + (h2(i, 61) - .5) * 80, by0 = ((fil * 95 + (h2(i, 62) - .5) * 90 + avance + 2090) % 2090) - 80;
+    if (sal > 0 && by0 < sal * 2100 - 120) continue;
+    let x = bx, y = by0; const dy = y - p.y, dx = x - p.x;
+    const zona = dy > -300 && dy < 300 ? 130 : dy >= 300 && dy < 640 ? 118 : 0;
+    if (Math.abs(dy) < 390 && zona === 0 && dy < 0) { const k = 1 - (-dy - 300) / 90; if (Math.abs(dx) < 130 * k) x += Math.sign(dx || 1) * (130 * k - Math.abs(dx)); }
+    if (zona && Math.abs(dx) < zona) x = p.x + Math.sign(dx || 1) * (zona + Math.abs(dx) * .22);
+    const choca = dy > 300 && dy < 640 && Math.abs(x - p.x) < 175 ? 1 : 0;
+    disc(x + Math.sin(t * 6 + i) * 3 + (choca ? Math.sin(t * 40 + i * 3) * 6 : 0), y, (8 + 6 * h2(i, 63)) * entra * (choca ? 1.35 : 1), choca ? BLA : AIRE);
+  }
+}
+function poseV(t) {
+  const [h] = poseH(t), k = io(pr(t, T.cierra + .15, .85)), e = Math.exp(-Math.max(0, t - T.sale) * 3), tir = t > T.sale ? (1 - e) * Math.exp(-(t - T.sale) * 1.2) * 14 : 0;
+  const temb = (t > T.estorba && t < T.sale) ? 5 : 1.6 * (1 - io(pr(t, DUR - .8, .7)));
+  return { x: lerp(h.x, VERT.x, k) + k * Math.sin(t * 91) * temb, y: lerp(h.y, VERT.y, k) + flota(t) * k - tir, r: lerp(0, VERT.r, k), s: lerp(h.s, VERT.s, k) };
+}
+function escena56(t) {
+  const p = poseV(t), a = io(pr(t, T.cierra + .35, .6)) * (1 - io(pr(t, T.sale + .1, .6))), base = t < T.cierra + 1 ? { vel: 1500, vida: .6, abre: 900, tam: 54 } : G_ESP;
+  const ini = mg({ vel: 1500, vida: .6, abre: 900, tam: 54 }, G_ESP, io(pr(t, T.cierra, .9)));
+  gas(t, p, mg(ini, G_AIRE, a)); aire(t, p); cohete(p);
+  if (t > T.flFinal) { const [nx, ny] = puntoTobera(p), k = out(pr(t, T.flFinal, .4)) * (1 - inn(pr(t, DUR - .3, .3))); flecha(p.x, ny + 14, Math.PI / 2, 235 * k + (k > .95 ? Math.sin(t * 16) * 5 : 0), BLA, { w: 52 }); }
+  titulo('EL AIRE', 'ESTORBA', t, T.estorba - .05, T.sale + .9);
+  titulo('CONTRA SU', 'PROPIO GAS', t, V[5][0].ini + 1.2, DUR, NAR2);
+}
+
+function draw(f) {
+  const t = f / FPS; LAYOUT = [];
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  const baja = io(pr(t, S[1] - .1, .8)), dy = -1700 * baja;
+  estrellas(f, t < T.morf ? dy : lerp(-1700, 0, io(pr(t, T.morf, 2))));
+  if (baja < 1) escena1(t, dy);
+  if (baja > 0 && t < T.morf + .95) escena2(t, 1700 * (1 - baja));
+  if (t >= T.morf && t < T.cierra) escena3(t);
+  if (t >= T.cierra) escena56(t);
+  const r = 1750 * io(pr(t, T.lupa, .7)) * (1 - io(pr(t, T.cierra, .5)));       // lupa que abre el motor
+  if (r > 1) { const p = t < T.cierra ? poseH(t)[0] : poseV(t), [nx, ny] = puntoTobera(p);
+    ctx.save(); ctx.beginPath(); ctx.arc(nx, ny, r, 0, TAU); ctx.clip(); motor(t); ctx.restore(); ctx.strokeStyle = BLA; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(nx, ny, r, 0, TAU); ctx.stroke(); }
+  rotulosMotor(t);
+  if (t < S[1] + .1) titulo('¿CONTRA QUÉ', 'EMPUJA?', t, 0, S[1] + .1);
+  subtitulo(t);
+  window.LAYOUT = LAYOUT;
+}
+window.draw = draw; window.FRAMES = FRAMES; window.FPS = FPS;
+if (!new URLSearchParams(location.search).has('render')) { const s = performance.now(); (function l() { draw(Math.floor((performance.now() - s) / 1000 * FPS) % FRAMES); requestAnimationFrame(l); })(); }
+</script></body></html>

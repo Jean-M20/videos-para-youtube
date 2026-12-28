@@ -156,8 +156,8 @@ const pelo = pon(E2, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([...Array
 const motas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), mat('#b9a98c', .9), 46); motas.frustumCulled = false; E2.add(motas); for (let i = 0; i < 46; i++) { const s = .04 + .1 * h2(i, 3), n = Math.floor(h2(i, 1) * 6) - 3; motas.setMatrixAt(i, MM.makeScale(s, s * .7, s * 1.3).setPosition((n + .5) * PASO + (h2(i, 2) - .5) * .5, s * .5, 15 - i * 3.1)); }
 // diamante casi incoloro
 const diam = (E, esc) => { const g = new THREE.Group(); E.add(g); const pf = [...[0, .2, .4, .6, .8, 1].map(u => { const a = u * 1.05; return new THREE.Vector2(Math.max(.001, .5 * Math.sin(a)), -.5 * Math.cos(a)); }), new THREE.Vector2(2.1, 2.55), new THREE.Vector2(2.35, 3.2), new THREE.Vector2(2.35, 6.6), new THREE.Vector2(.001, 6.6)], G = new THREE.LatheGeometry(pf, 12);
-  const f = (lado, op) => { const m = mat('#eaf3ff', .03, .0, { side: lado, transparent: true, opacity: op, flatShading: true, depthWrite: false, envMapIntensity: 1.25 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float fz = pow(1.-abs(dot(normal, normalize(vViewPosition))), 2.); outgoingLight += vec3(.75,.88,1.)*fz*.4; outgoingLight = min(outgoingLight, vec3(1.6)); diffuseColor.a = clamp(diffuseColor.a + fz*.6 + dot(outgoingLight, vec3(.07)), 0., .9);\n#include <opaque_fragment>'); }; return m; };
-  pon(g, G, f(THREE.BackSide, .12)).renderOrder = 1; pon(g, G, f(THREE.FrontSide, .07)).renderOrder = 2; g.scale.setScalar(esc); return g; };
+  const f = (lado, op) => { const m = mat('#eaf3ff', .03, .0, { side: lado, transparent: true, opacity: op, flatShading: true, depthWrite: false, envMapIntensity: .7 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float fz = pow(1.-abs(dot(normal, normalize(vViewPosition))), 2.); outgoingLight += vec3(.75,.88,1.)*fz*.22; outgoingLight = min(outgoingLight, vec3(1.6)); diffuseColor.a = clamp(diffuseColor.a + fz*.34 + dot(outgoingLight, vec3(.035)), 0., .8);\n#include <opaque_fragment>'); }; return m; };
+  pon(g, G, f(THREE.BackSide, .07)).renderOrder = 1; pon(g, G, f(THREE.FrontSide, .05)).renderOrder = 2; g.scale.setScalar(esc); return g; };
 const aguja = new THREE.Group(); E2.add(aguja); diam(aguja, 1); { const v = pon(aguja, new THREE.CylinderGeometry(1.7, 1.7, 40, 40), mat('#d3d6d9', .5, .7), 0, 8.6, -17); v.rotation.x = Math.PI / 2 + .12; pon(aguja, cil(2.75, .5, 40), mat('#c9b27a', .5), 0, 6.2, 0); }
 const uv = t => { const u = Math.max(0, t - T.vuelo); return u - (1 - Math.exp(-u * 1.6)) / 1.6; }, ancla = t => t > 50 ? -76 - 5 * (t - T.r1) : -5 * uv(t);
 const medio = z => { let s = 0; for (let i = -6; i <= 6; i++) s += centro(z + i * .6); return s / 13; };
@@ -181,7 +181,7 @@ for (const s of [-1, 1]) { const g = new THREE.Group(); g.position.set(0, -.33, 
 sombra(E3); const sS = hilos.map(() => new Senal(E3, 60, .075));
 function escena3(t) {
   const u = (t > 50 ? t - 20 : t), s = u * .042, a = onda(s) , v = (onda(s + .002) - onda(s - .002)) * 2.2; palanca.rotation.set(.05 * onda(s + .4), .15 * a, 0); IMAN.emissiveIntensity = t < 50 ? .35 * Math.sin(Math.PI * pr(t, w(11, 5) - .1, .9)) : 0; [suelo3, ...s3b].forEach(o => o.position.z = 6 + (u - 34) * 2.6);
-  const on = t > 50 ? 1 : io(pr(t, w(12, 5), .5)), el = t > 50 ? 1 : pr(t, w(12, 9) - .1, .35); bobM.forEach((m, i) => m.emissiveIntensity = on * (.05 + .35 * clamp(Math.abs(v + (i ? .1 : -.1))))); hilos.forEach((c, i) => { const q = V3(0, 0, 0); sS[i].m.visible = el > 0; if (el > 0) sS[i].pinta((x, o) => { const g = Math.floor(x * 5), l = (x * 5 - g) * .07; c.getPoint((g / 5 + l + t * .55 + i * .07) % 1 * el, o); return [o.x, o.y, o.z + .02]; }, 0, .9999); });
+  const on = t > 50 ? 1 : io(pr(t, w(12, 5), .5)), el = t > 50 ? 1 : pr(t, w(12, 9) - .1, .35); bobM.forEach((m, i) => m.emissiveIntensity = on * (.02 + .11 * clamp(Math.abs(v + (i ? .1 : -.1))))); hilos.forEach((c, i) => { const q = V3(0, 0, 0); sS[i].m.visible = el > 0; if (el > 0) sS[i].pinta((x, o) => { const g = Math.floor(x * 5), l = (x * 5 - g) * .07; c.getPoint((g / 5 + l + t * .55 + i * .07) % 1 * el, o); return [o.x, o.y, o.z + .02]; }, 0, .9999); });
 }
 
 // ---------- cámara ----------
@@ -240,7 +240,7 @@ function draw(f) {
   let k = 0, dir = 0; for (const [c, d] of CORTES) { const q = t < c ? inn(pr(t, c - .26, .26)) : Math.pow(1 - pr(t, c, .26), 3); if (t > c - .26 && t < c + .26 && q > k) { k = q; dir = d; } }
   const U = bar.uniforms; U.get('k').value = k * (dir === 2 ? .5 : .24); U.get('rad').value = dir === 2 ? 1 : 0; U.get('dir').value.set(dir === 0 ? 1 : 0, dir === 1 ? 1 : 0); aca.uniforms.get('s').value = (f * 7.13) % 50; paso.mainScene = ESC[cual]; comp.render(1 / FPS);
   ctx.drawImage(renderer.domElement, 0, 0, W, H); const g = ctx.createLinearGradient(0, 180, 0, 760); g.addColorStop(0, 'rgba(16,12,8,.5)'); g.addColorStop(1, 'rgba(18,10,4,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, 760);
-  titulos(t); subtitulos(t); window.LAYOUT = LAYOUT;
+  if (!window.SINTEXTO) { titulos(t); subtitulos(t); } window.LAYOUT = LAYOUT;
 }
 const gl = renderer.getContext(), inf = gl.getExtension('WEBGL_debug_renderer_info'); window.GPU = inf ? gl.getParameter(inf.UNMASKED_RENDERER_WEBGL) : '?';
 const textos = f => { LAYOUT = []; titulos(f / FPS); subtitulos(f / FPS); return LAYOUT; };

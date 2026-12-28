@@ -1,0 +1,10 @@
+// node portada.mjs [segundo] -> revision/fondo.jpg y portada.jpg
+import http from 'node:http'; import { createRequire } from 'node:module'; import { dirname, join, extname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { spawn, execFileSync } from 'node:child_process'; import { writeFileSync, rmSync, createReadStream, existsSync } from 'node:fs';
+const D = dirname(fileURLToPath(import.meta.url)), RAIZ = join(D, '../..'), { chromium } = createRequire(join(RAIZ, 'package.json'))('playwright-core');
+const TIPO = { '.html': 'text/html', '.js': 'text/javascript', '.ttf': 'font/ttf', '.json': 'application/json' };
+const srv = http.createServer((q, r) => { const f = join(RAIZ, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(RAIZ) || !existsSync(f) || !extname(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPO[extname(f)] || 'application/octet-stream' }); createReadStream(f).pipe(r); });
+await new Promise(r => srv.listen(0, '127.0.0.1', r)); const URL_ = `http://127.0.0.1:${srv.address().port}/produccion/2026-12-27-tocadiscos/video.html?render`;
+async function abre() { const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] }), p = await b.newPage(); p.on('pageerror', e => console.log('ERROR', e.message)); p.on('console', m => { if (m.type() === 'error' || /THREE/.test(m.text())) console.log('consola:', m.text().slice(0, 1500)); }); await p.goto(URL_); await p.waitForFunction('window.listo', null, { timeout: 60000 }); return [b, p]; }
+const [b, p] = await abre();
+writeFileSync(join(D, 'revision/fondo.jpg'), Buffer.from(await p.evaluate(t => { window.SINTEXTO = 1; draw(Math.round(t * FPS)); return cv.toDataURL('image/jpeg', .95).split(',')[1]; }, +(process.argv[2] || 13.9)), 'base64'));
+const q = await b.newPage({ viewport: { width: 1080, height: 1920 } }); await q.goto(URL_.replace('video.html?render', 'portada.html')); await q.evaluate(() => document.fonts.ready); await q.screenshot({ path: join(D, 'portada.jpg'), type: 'jpeg', quality: 92 }); await b.close(); srv.close();

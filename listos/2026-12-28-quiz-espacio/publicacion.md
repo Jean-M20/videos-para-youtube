@@ -68,3 +68,22 @@ Luz del Sol (Universe Today): https://www.universetoday.com/articles/how-long-do
 
 - Voz: Kokoro-82M, em_alex (Apache 2.0 según su ficha). Tipografía: Space Grotesk (SIL OFL).
 - Animación, música y sonido: propios, por código. Librerías: three.js (MIT) y postprocessing (Zlib).
+
+## Control de calidad
+
+Revisión visual de 60 fotogramas del MP4 (ronda 1) y del tramo corregido en el archivo final (ronda 2).
+
+| Punto | Nota |
+| --- | --- |
+| Gancho | 4 |
+| Lectura sin sonido | 4 |
+| Cortes | 4 |
+| Ortografía | 5 |
+| Datos y fuentes | 4 |
+| Márgenes | 4 |
+| Final | 4 |
+
+- Archivo final: 1920x1080, 30 fps, 8 min 35 s, 865 MB. Sin cuadros negros ni congelados. Sonido: −17,0 LUFS, pico −1,5 dBFS.
+- Corregido en la ronda 2: el título «Más ancha que la Tierra» no se leía sobre Júpiter.
+- El cierre aprobado es vertical: aquí se reencuadró en horizontal con el mismo personaje, frase, voz y sonido.
+- Sin verificar: nadie ha escuchado el sonido. Los 28.000 km/h de la estación son conocimiento general, sin página consultada.

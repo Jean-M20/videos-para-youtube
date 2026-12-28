@@ -1,0 +1,247 @@
+{
+ "dur": 510.3666666666667,
+ "b": [
+  {
+   "id": "intro",
+   "fase": "hablar",
+   "ini": 0.15,
+   "fin": 22.597
+  },
+  {
+   "id": "n1",
+   "fase": "nivel",
+   "ini": 22.597,
+   "fin": 25.588
+  },
+  {
+   "id": "q1",
+   "fase": "pregunta",
+   "ini": 25.588,
+   "ok": 1,
+   "texto": "¿Por qué flotan los astronautas en la Estación Espacial?",
+   "op": [
+    "Porque allá no hay gravedad.",
+    "Porque están cayendo.",
+    "Porque la nave gira."
+   ],
+   "opT": [
+    29.239,
+    31.28,
+    33.109
+   ],
+   "cta": 34.914,
+   "rev": 42.914,
+   "fin": 70.089
+  },
+  {
+   "id": "q2",
+   "fase": "pregunta",
+   "ini": 70.089,
+   "ok": 2,
+   "texto": "Visto desde el espacio, ¿de qué color es el Sol?",
+   "op": [
+    "Amarillo.",
+    "Naranja.",
+    "Blanco."
+   ],
+   "opT": [
+    73.236,
+    74.397,
+    75.613
+   ],
+   "cta": 76.837,
+   "rev": 84.837,
+   "fin": 110.983
+  },
+  {
+   "id": "q3",
+   "fase": "pregunta",
+   "ini": 110.983,
+   "ok": 1,
+   "texto": "¿Cuál es el planeta más caliente?",
+   "op": [
+    "Mercurio, el más cercano al Sol.",
+    "Venus.",
+    "Marte, el planeta rojo."
+   ],
+   "opT": [
+    113.457,
+    115.787,
+    116.868
+   ],
+   "cta": 119.022,
+   "rev": 127.022,
+   "fin": 156.923
+  },
+  {
+   "id": "n2",
+   "fase": "nivel",
+   "ini": 156.923,
+   "fin": 161.658
+  },
+  {
+   "id": "q4",
+   "fase": "pregunta",
+   "ini": 161.658,
+   "ok": 0,
+   "texto": "¿De qué tamaño es lo que produce casi todas las estrellas fugaces?",
+   "op": [
+    "Como un grano de arena.",
+    "Como un balón.",
+    "Como un carro."
+   ],
+   "opT": [
+    166.171,
+    167.844,
+    169.271
+   ],
+   "cta": 170.772,
+   "rev": 178.772,
+   "fin": 205.963
+  },
+  {
+   "id": "q5",
+   "fase": "pregunta",
+   "ini": 205.963,
+   "ok": 2,
+   "texto": "¿Qué planeta da una vuelta sobre sí mismo en menos tiempo?",
+   "op": [
+    "Mercurio, el más pequeño.",
+    "La Tierra.",
+    "Júpiter, el más grande."
+   ],
+   "opT": [
+    209.743,
+    211.673,
+    212.853
+   ],
+   "cta": 214.931,
+   "rev": 222.931,
+   "fin": 246.935
+  },
+  {
+   "id": "q6",
+   "fase": "pregunta",
+   "ini": 246.935,
+   "ok": 2,
+   "texto": "¿Cuántas Tierras caben en fila entre la Tierra y la Luna?",
+   "op": [
+    "Tres.",
+    "Diez.",
+    "Treinta."
+   ],
+   "opT": [
+    250.488,
+    251.542,
+    252.565
+   ],
+   "cta": 253.86,
+   "rev": 261.86,
+   "fin": 291.66
+  },
+  {
+   "id": "q7",
+   "fase": "pregunta",
+   "ini": 291.66,
+   "ok": 0,
+   "texto": "Con el paso de los años, ¿qué hace la Luna?",
+   "op": [
+    "Se aleja de la Tierra.",
+    "Se acerca a la Tierra.",
+    "Se queda igual."
+   ],
+   "opT": [
+    294.453,
+    296.192,
+    297.95
+   ],
+   "cta": 299.515,
+   "rev": 307.515,
+   "fin": 339.146
+  },
+  {
+   "id": "n3",
+   "fase": "nivel",
+   "ini": 339.146,
+   "fin": 344.833
+  },
+  {
+   "id": "q8",
+   "fase": "pregunta",
+   "ini": 344.833,
+   "ok": 0,
+   "texto": "Si existiera una piscina gigante, ¿qué planeta flotaría?",
+   "op": [
+    "Saturno.",
+    "Neptuno.",
+    "Marte."
+   ],
+   "opT": [
+    348.538,
+    349.791,
+    351.046
+   ],
+   "cta": 352.282,
+   "rev": 360.282,
+   "fin": 387.472
+  },
+  {
+   "id": "q9",
+   "fase": "pregunta",
+   "ini": 387.472,
+   "ok": 2,
+   "texto": "¿Cuánto pueden durar las huellas de los astronautas en la Luna?",
+   "op": [
+    "Unos cien años.",
+    "Unos diez mil años.",
+    "Millones de años."
+   ],
+   "opT": [
+    391.207,
+    392.772,
+    394.559
+   ],
+   "cta": 396.287,
+   "rev": 404.287,
+   "fin": 431.207
+  },
+  {
+   "id": "q10",
+   "fase": "pregunta",
+   "ini": 431.207,
+   "ok": 1,
+   "texto": "Última pregunta. ¿De qué hay más?",
+   "op": [
+    "Estrellas en la Vía Láctea.",
+    "Árboles en la Tierra.",
+    "Más o menos lo mismo."
+   ],
+   "opT": [
+    434.227,
+    436.332,
+    438.137
+   ],
+   "cta": 440.163,
+   "rev": 448.163,
+   "fin": 471.914
+  },
+  {
+   "id": "puntaje",
+   "fase": "hablar",
+   "ini": 471.914,
+   "fin": 487.754
+  },
+  {
+   "id": "llega",
+   "fase": "hablar",
+   "ini": 487.754,
+   "fin": 493.29
+  },
+  {
+   "id": "fin",
+   "fase": "llegada",
+   "ini": 499.0,
+   "fin": 509.161
+  }
+ ]
+}

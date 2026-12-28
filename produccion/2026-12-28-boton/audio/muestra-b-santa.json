@@ -1,0 +1,62 @@
+[
+ {
+  "quien": "A",
+  "ini": 0.12,
+  "fin": 4.25,
+  "texto": "Tu celular no siente que lo presionas. Siente que conduces electricidad."
+ },
+ {
+  "quien": "V",
+  "ini": 4.5,
+  "fin": 6.17,
+  "texto": "¿Por eso mi guante no funciona?"
+ },
+ {
+  "quien": "A",
+  "ini": 6.42,
+  "fin": 9.6,
+  "texto": "Exacto. La pantalla crea un campo eléctrico invisible."
+ },
+ {
+  "quien": "A",
+  "ini": 9.85,
+  "fin": 15.2,
+  "texto": "Tu dedo conduce, y lo deforma justo ahí. El celular mide ese cambio y sabe dónde tocaste."
+ },
+ {
+  "quien": "V",
+  "ini": 15.45,
+  "fin": 16.25,
+  "texto": "¿Y el guante?"
+ },
+ {
+  "quien": "A",
+  "ini": 16.5,
+  "fin": 18.76,
+  "texto": "Aísla. Para la pantalla, casi no estás."
+ },
+ {
+  "quien": "V",
+  "ini": 19.01,
+  "fin": 19.97,
+  "texto": "¿Y si me lo quito?"
+ },
+ {
+  "quien": "A",
+  "ini": 20.22,
+  "fin": 22.11,
+  "texto": "Haz la prueba: toca Suscribirme."
+ },
+ {
+  "quien": "A",
+  "ini": 22.36,
+  "fin": 24.91,
+  "texto": "Tu dedo acaba de cambiar un campo eléctrico."
+ },
+ {
+  "quien": "V",
+  "ini": 25.16,
+  "fin": 26.69,
+  "texto": "¡Otra vez! ¡Ahora con guante!"
+ }
+]

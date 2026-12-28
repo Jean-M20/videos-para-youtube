@@ -1,23 +1,8 @@
 # ¿Contra qué empuja un cohete?
 
-Estado: **aprobado por Jean el 27 de diciembre de 2026; pendiente de publicar**.
+Estado: **publicado en YouTube el 28 de diciembre de 2026, con la confirmación de Jean**.
+Enlace: https://youtube.com/shorts/N_X5NuzmwjY
 Video: `cohete-3d.mp4` (26,7 s, 1080x1920, 30 fps, H.264). Portada: `portada.jpg`.
-
-## Instagram Reels
-
-```
-En el espacio no hay aire. ¿Contra qué empuja un cohete? 🚀
-
-Contra su propio gas. Lo lanza hacia atrás y ese gas lo empuja hacia adelante, igual que cuando saltas de una patineta y ella sale hacia el otro lado.
-
-Y el aire no ayuda: estorba.
-
-¿Tú qué creías antes de verlo?
-
-#ciencia #cohetes #espacio #fisica #aprendeeninstagram
-```
-
-**Antes de publicar, activa «Agregar etiqueta de IA».** La voz es sintética y Meta exige etiquetar el audio que parece real creado con IA. Sin la etiqueta, el reel puede quedar fuera de las recomendaciones.
 
 ## YouTube Shorts
 
@@ -41,7 +26,25 @@ NASA, What Is a Rocket?: https://www.nasa.gov/learning-resources/for-kids-and-st
 #ciencia #cohetes #shorts
 ```
 
-**En «Uso de IA» (AI use), recomiendo marcar «Sí».** YouTube exige declararlo cuando el contenido parece realista. No menciona el caso de una voz sintética sobre una animación, así que es una elección prudente. Según YouTube, declararlo no limita la audiencia.
+**En «Uso de IA», marcar «No».** YouTube pregunta por personas reales que dicen o hacen algo falso, grabaciones alteradas, escenas realistas y música de IA como foco del video. Este es una animación claramente estilizada, sin música. La descripción ya avisa que la voz es sintética.
+
+## En reserva: Instagram Reels
+
+No publicar por ahora: Jean decidió empezar solo con YouTube.
+
+```
+En el espacio no hay aire. ¿Contra qué empuja un cohete? 🚀
+
+Contra su propio gas. Lo lanza hacia atrás y ese gas lo empuja hacia adelante, igual que cuando saltas de una patineta y ella sale hacia el otro lado.
+
+Y el aire no ayuda: estorba.
+
+¿Tú qué creías antes de verlo?
+
+#ciencia #cohetes #espacio #fisica #aprendeeninstagram
+```
+
+**Antes de publicar, activa «Agregar etiqueta de IA».** La voz es sintética y Meta exige etiquetar el audio que parece real creado con IA. Sin la etiqueta, el reel puede quedar fuera de las recomendaciones.
 
 ## Fuentes
 

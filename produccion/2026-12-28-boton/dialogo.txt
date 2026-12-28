@@ -1,0 +1,10 @@
+A|Tu celular no siente que lo presionas. Siente que conduces electricidad.
+V|¿Por eso mi guante no funciona?
+A|Exacto. La pantalla crea un campo eléctrico invisible.
+A|Tu dedo conduce, y lo deforma justo ahí. El celular mide ese cambio y sabe dónde tocaste.
+V|¿Y el guante?
+A|Aísla. Para la pantalla, casi no estás.
+V|¿Y si me lo quito?
+A|Haz la prueba: toca Suscribirme.
+A|Tu dedo acaba de cambiar un campo eléctrico.
+V|¡Otra vez! ¡Ahora con guante!

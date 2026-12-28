@@ -1,0 +1,4 @@
+# recortes: perfil en círculo a 400 y 98 px; banner en ordenador (2560x423) y móvil (1546x423) con la zona segura 1235x338 marcada
+cd "$(dirname "$0")"; S=../../listos/2026-12-28-marca
+ffmpeg -y -v error -i $S/perfil.png -i banner.png -filter_complex "[0]split[a][b];[a]scale=400:400,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(hypot(X-200,Y-200),200),255,0)'[a4];[b]scale=98:98:flags=lanczos,format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(hypot(X-49,Y-49),49),255,0)'[b1];[1]split=3[t][d][m];[t]scale=1000:-1[t1];[d]crop=2560:423,scale=1600:-1[d1];[m]crop=1546:423,drawbox=x=155:y=42:w=1235:h=338:color=lime:t=2,scale=1600:-1[m1];color=white:s=1640x1360:d=1[f];[f][a4]overlay=20:20[q];[q][b1]overlay=440:20[q1];[q1][t1]overlay=600:20[q2];[q2][d1]overlay=20:600[q3];[q3][m1]overlay=20:890" -frames:v 1 revision.png
+ffmpeg -y -v error -i banner.png -q:v 1 -pix_fmt yuvj444p $S/banner.jpg

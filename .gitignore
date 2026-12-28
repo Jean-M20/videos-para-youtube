@@ -11,3 +11,4 @@ herramientas/voz/kokoro/uvenv/
 herramientas/voz/kokoro/python/
 herramientas/voz/kokoro/cache/
 herramientas/voz/kokoro/modelos/
+produccion/*/audio/clips/

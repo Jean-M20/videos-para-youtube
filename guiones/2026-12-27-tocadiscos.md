@@ -4,7 +4,7 @@ Fecha: 2026-12-27. Rol: Guionista y director de arte. Estado: **aprobado por Jea
 
 - **Idea única:** el sonido está grabado como ondas en un surco, y el tocadiscos convierte esas ondas otra vez en sonido.
 - **Duración:** 60 segundos (pedido de Jean), 1080x1920, 30 fps, 1800 fotogramas.
-- **Plataformas:** Instagram Reels y YouTube Shorts.
+- **Plataforma:** YouTube Shorts.
 - **Voz:** `em_alex` de Kokoro. Tiempos medidos en `produccion/2026-12-27-tocadiscos/audio/tiempos.json`.
 - **Decisiones de Jean:** tocadiscos clásico de madera, colores y ambiente reales, sin astronauta, melodía original.
 
